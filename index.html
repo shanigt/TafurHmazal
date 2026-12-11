@@ -114,7 +114,7 @@
             <button id="muteBtn" onclick="toggleMute()" title="השתק / הפעל סאונד" class="p-2.5 rounded-full bg-brand-card border border-white/10 text-brand-muted hover:text-brand-gold hover:border-brand-gold/40 transition-all shadow-md">
                 <i data-lucide="volume-2" id="soundIcon" class="w-5 h-5"></i>
             </button>
-            <button onclick="openAdminModal()" title="הגדרות וניהול קמפיין" class="p-2.5 rounded-full bg-brand-card border border-white/10 text-brand-muted hover:text-brand-gold hover:border-brand-gold/40 transition-all shadow-md flex items-center gap-1.5">
+            <button onclick="openAdminModal()" title="הגדרות וניהול קמפיין" id="admin-btn" class="hidden p-2.5 rounded-full bg-brand-card border border-white/10 text-brand-muted hover:text-brand-gold hover:border-brand-gold/40 transition-all shadow-md flex items-center gap-1.5">
                 <i data-lucide="settings" class="w-5 h-5"></i>
                 <span class="hidden sm:inline text-xs font-medium">ניהול</span>
             </button>
@@ -1218,6 +1218,10 @@
             checkPreviousPlay();
             showAdminToast("הגבלת הסיבוב אופסה! ניתן לסובב שוב לבדיקה.");
         }
-    </script>
+    </script><script>
+  if (new URLSearchParams(window.location.search).get('admin') === 'shani2026') {
+    document.getElementById('admin-btn')?.classList.remove('hidden');
+  }
+</script>
 </body>
 </html>
