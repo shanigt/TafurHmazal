@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>שני - תפור לעסק | גלגל המזל הדיגיטלי</title>
+    <!-- טעינת Tailwind CSS לעיצוב רספונסיבי ומהיר -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- טעינת גופנים בעברית: כתב יד אלגנטי ל"שני" ופונט מודרני נקי לשאר הממשק -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800;900&family=Playpen+Sans+Hebrew:wght@500;700&display=swap" rel="stylesheet">
+    <!-- ספריית קונפטי לחגיגת הזכייה -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- אייקונים מבית Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            dark: '#18181D',
+                            card: '#222229',
+                            elevated: '#2C2C35',
+                            gold: '#D4AF37',
+                            goldLight: '#F3E5AB',
+                            goldDark: '#AA821C',
+                            text: '#F8F9FA',
+                            muted: '#A1A1AA'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Heebo', 'sans-serif'],
+                        handwriting: ['"Playpen Sans Hebrew"', 'cursive']
+                    },
+                    boxShadow: {
+                        'gold-glow': '0 0 25px rgba(212, 175, 55, 0.25)',
+                        'gold-strong': '0 0 40px rgba(212, 175, 55, 0.45)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* התאמות עיצוב מיוחדות לאפקטים יוקרתיים ואנימציות */
+        body {
+            background-color: #18181D;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(212, 175, 55, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 85% 85%, rgba(212, 175, 55, 0.06) 0%, transparent 45%);
+            color: #F8F9FA;
+            overflow-x: hidden;
+        }
+
+        .gold-gradient-text {
+            background: linear-gradient(135deg, #F3E5AB 0%, #D4AF37 50%, #AA821C 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .gold-gradient-bg {
+            background: linear-gradient(135deg, #E5C158 0%, #D4AF37 50%, #B58E22 100%);
+        }
+
+        .gold-gradient-bg:hover {
+            background: linear-gradient(135deg, #F3E5AB 0%, #DFBC46 50%, #C49B29 100%);
+        }
+
+        /* מחוג זהב בראש הגלגל עם אנימציית רטט קלה בעת מעבר יתד */
+        .wheel-pointer {
+            filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.6));
+            transform-origin: 50% 15%;
+            transition: transform 0.08s ease-out;
+        }
+
+        .wheel-pointer.tick {
+            transform: rotate(-18deg);
+        }
+
+        /* גלילה מותאמת אישית למודאל הניהול */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #18181D;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3F3F46;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #D4AF37;
+        }
+
+        @keyframes pulseSlow {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+        .animate-pulse-slow {
+            animation: pulseSlow 3s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between font-sans antialiased selection:bg-brand-gold selection:text-brand-dark">
+
+    <!-- סרגל עליון: מיתוג + כפתורי סאונד וניהול -->
+    <header class="w-full max-w-6xl mx-auto px-4 pt-5 pb-2 flex items-center justify-between z-20">
+        <!-- כפתורי עזר בצד ימין (סאונד והגדרות) -->
+        <div class="flex items-center gap-2">
+            <button id="muteBtn" onclick="toggleMute()" title="השתק / הפעל סאונד" class="p-2.5 rounded-full bg-brand-card border border-white/10 text-brand-muted hover:text-brand-gold hover:border-brand-gold/40 transition-all shadow-md">
+                <i data-lucide="volume-2" id="soundIcon" class="w-5 h-5"></i>
+            </button>
+            <button onclick="openAdminModal()" title="הגדרות וניהול קמפיין" class="p-2.5 rounded-full bg-brand-card border border-white/10 text-brand-muted hover:text-brand-gold hover:border-brand-gold/40 transition-all shadow-md flex items-center gap-1.5">
+                <i data-lucide="settings" class="w-5 h-5"></i>
+                <span class="hidden sm:inline text-xs font-medium">ניהול</span>
+            </button>
+        </div>
+
+        <!-- לוגו המותג במרכז/שמאל -->
+        <div class="flex flex-col items-center sm:items-end text-center sm:text-left">
+            <div class="flex items-baseline gap-2.5">
+                <span class="font-handwriting text-3xl sm:text-4xl font-bold gold-gradient-text tracking-wide drop-shadow">שני</span>
+                <span class="h-5 w-[1.5px] bg-brand-gold/40 self-center"></span>
+                <span class="text-lg sm:text-xl font-extrabold tracking-wider text-white uppercase">תפור לעסק</span>
+            </div>
+            <p class="text-[11px] sm:text-xs text-brand-muted tracking-wide mt-0.5">ממשקים חכמים • דפי נחיתה • כרטיסי ביקור דיגיטליים</p>
+        </div>
+    </header>
+
+    <!-- אזור תוכן מרכזי -->
+    <main class="flex-grow w-full max-w-6xl mx-auto px-4 py-4 sm:py-8 flex flex-col lg:flex-row items-center justify-center gap-8 lg:gap-14">
+        
+        <!-- צד ימין (בדסקטופ) / עליון (במובייל): טופס הזנת פרטים וטקסט שיווקי -->
+        <div class="w-full max-w-md flex flex-col items-center lg:items-start text-center lg:text-right order-2 lg:order-1">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-gold/10 border border-brand-gold/30 text-brand-gold text-xs sm:text-sm font-medium mb-4">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                <span>הטבה מיוחדת לבעלי עסקים</span>
+            </div>
+
+            <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-black leading-tight text-white mb-3">
+                הגיע הזמן לשדרג את <span class="gold-gradient-text">הנוכחות הדיגיטלית</span> שלך!
+            </h1>
+            
+            <p class="text-brand-muted text-sm sm:text-base leading-relaxed mb-6">
+                סובבו את גלגל המזל של <strong class="text-white">שני - תפור לעסק</strong> ותוכלו לזכות בכרטיס ביקור דיגיטלי במתנה, הנחות בלעדיות על דפי נחיתה וממשקים, או ייעוץ אפיון אישי.
+            </p>
+
+            <!-- כרטיס טופס הזנת פרטים (Lead Capture) -->
+            <div id="leadCard" class="w-full bg-brand-card/90 backdrop-blur-md border border-white/10 rounded-2xl p-5 sm:p-6 shadow-2xl relative overflow-hidden">
+                <!-- פס זהב דקורטיבי עליון -->
+                <div class="absolute top-0 left-0 right-0 h-1 gold-gradient-bg"></div>
+
+                <!-- מצב 1: טופס לפני סיבוב -->
+                <form id="leadForm" onsubmit="handleFormSubmit(event)" class="space-y-4">
+                    <div class="flex items-center justify-between mb-1">
+                        <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                            <i data-lucide="gift" class="w-5 h-5 text-brand-gold"></i>
+                            מלאו פרטים וסובבו את הגלגל
+                        </h2>
+                        <span class="text-xs text-brand-gold bg-brand-gold/10 px-2 py-0.5 rounded-md">סיבוב 1 חינם</span>
+                    </div>
+
+                    <div>
+                        <label for="fullName" class="block text-xs font-medium text-brand-muted mb-1">שם מלא *</label>
+                        <div class="relative">
+                            <input type="text" id="fullName" required placeholder="לדוגמה: דניאל כהן" 
+                                class="w-full bg-brand-dark/80 border border-white/10 focus:border-brand-gold rounded-xl px-4 py-3 text-sm text-white placeholder-white/30 outline-none transition-colors">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="businessName" class="block text-xs font-medium text-brand-muted mb-1">שם העסק / תחום עיסוק *</label>
+                        <div class="relative">
+                            <input type="text" id="businessName" required placeholder="לדוגמה: סטודיו לעיצוב פנים" 
+                                class="w-full bg-brand-dark/80 border border-white/10 focus:border-brand-gold rounded-xl px-4 py-3 text-sm text-white placeholder-white/30 outline-none transition-colors">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="phone" class="block text-xs font-medium text-brand-muted mb-1">טלפון נייד (וואטסאפ לקבלת הפרס) *</label>
+                        <div class="relative">
+                            <input type="tel" id="phone" required placeholder="050-0000000" dir="ltr"
+                                class="w-full bg-brand-dark/80 border border-white/10 focus:border-brand-gold rounded-xl px-4 py-3 text-sm text-white text-right placeholder-white/30 outline-none transition-colors">
+                        </div>
+                    </div>
+
+                    <div id="formError" class="hidden text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg p-2.5 text-center"></div>
+
+                    <button type="submit" id="spinSubmitBtn" 
+                        class="w-full gold-gradient-bg text-brand-dark font-extrabold text-base sm:text-lg py-3.5 px-6 rounded-xl shadow-gold-glow hover:shadow-gold-strong transform active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer mt-2">
+                        <span>סובב את הגלגל עכשיו!</span>
+                        <i data-lucide="rotate-cw" class="w-5 h-5"></i>
+                    </button>
+                    
+                    <p class="text-[11px] text-center text-brand-muted/70">
+                        הפרטים נשמרים לצורך שליחת קוד הזכייה בלבד • ללא ספאם
+                    </p>
+                </form>
+
+                <!-- מצב 2: המשתמש כבר סובב במכשיר זה -->
+                <div id="alreadyPlayedBox" class="hidden text-center py-3 space-y-4">
+                    <div class="w-12 h-12 rounded-full bg-brand-gold/15 border border-brand-gold/40 flex items-center justify-center mx-auto text-brand-gold">
+                        <i data-lucide="award" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-white">כבר השתתפת בהגרלה!</h3>
+                        <p class="text-xs text-brand-muted mt-1">הפרס שזכית בו שמור עבורך:</p>
+                    </div>
+                    <div class="bg-brand-dark border border-brand-gold/40 rounded-xl p-3.5">
+                        <p id="savedPrizeText" class="text-base font-extrabold text-brand-gold"></p>
+                        <p class="text-xs text-brand-muted mt-1">קוד קופון: <span id="savedCouponCode" class="font-mono font-bold text-white tracking-wider"></span></p>
+                    </div>
+                    <button onclick="openWinModalFromSaved()" class="w-full gold-gradient-bg text-brand-dark font-bold py-3 px-4 rounded-xl text-sm shadow-gold-glow transition-all flex items-center justify-center gap-2">
+                        <i data-lucide="message-circle" class="w-4 h-4"></i>
+                        <span>למימוש הפרס בוואטסאפ</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- צד שמאל (בדסקטופ) / עליון (במובייל): גלגל המזל האינטראקטיבי -->
+        <div class="w-full max-w-[360px] sm:max-w-[440px] lg:max-w-[480px] flex flex-col items-center justify-center relative order-1 lg:order-2 select-none">
+            
+            <!-- הילת רקע מוזהבת -->
+            <div class="absolute inset-4 rounded-full bg-brand-gold/15 blur-3xl -z-10 pointer-events-none"></div>
+
+            <!-- מעטפת הגלגל והמחוג -->
+            <div class="relative w-full aspect-square flex items-center justify-center">
+                
+                <!-- מחוג זהב תלת-ממדי בראש הגלגל -->
+                <div id="wheelPointer" class="wheel-pointer absolute -top-4 sm:-top-5 left-1/2 -translate-x-1/2 z-20 w-10 h-12 sm:w-12 sm:h-14 pointer-events-none">
+                    <svg viewBox="0 0 50 60" class="w-full h-full">
+                        <defs>
+                            <linearGradient id="pointerGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#FFF3C4" />
+                                <stop offset="45%" stop-color="#D4AF37" />
+                                <stop offset="100%" stop-color="#8A6611" />
+                            </linearGradient>
+                        </defs>
+                        <path d="M25 58 L6 18 C3 10 10 2 25 2 C40 2 47 10 44 18 Z" fill="url(#pointerGold)" stroke="#18181D" stroke-width="2.5"/>
+                        <circle cx="25" cy="15" r="5" fill="#18181D" />
+                        <circle cx="25" cy="15" r="2.5" fill="#F3E5AB" />
+                    </svg>
+                </div>
+
+                <!-- קנבס גלגל המזל -->
+                <canvas id="wheelCanvas" class="w-full h-full rounded-full shadow-[0_15px_50px_rgba(0,0,0,0.75)]"></canvas>
+
+                <!-- כפתור מרכזי מעוצב על גבי ציר הגלגל -->
+                <button id="centerSpinTrigger" onclick="triggerSpinFromCenter()" aria-label="סובב את הגלגל"
+                    class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-brand-dark border-4 border-brand-gold shadow-[0_0_20px_rgba(0,0,0,0.8)] flex flex-col items-center justify-center z-10 hover:scale-105 active:scale-95 transition-transform cursor-pointer group">
+                    <span class="font-handwriting text-lg sm:text-xl font-bold gold-gradient-text leading-none">שני</span>
+                    <span class="text-[9px] sm:text-[10px] font-bold text-white/80 tracking-wider mt-0.5 group-hover:text-brand-gold transition-colors">סובבו</span>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- פוטר אלגנטי -->
+    <footer class="w-full max-w-6xl mx-auto px-4 py-4 text-center border-t border-white/5 text-xs text-brand-muted flex flex-col sm:flex-row items-center justify-between gap-2">
+        <p>© כל הזכויות שמורות ל-<span class="text-white font-semibold">שני - תפור לעסק</span> | פתרונות דיגיטל בהתאמה אישית</p>
+        <p class="text-[11px] text-brand-muted/60">המבצע בתוקף למימוש חד-פעמי • כפוף לתקנון</p>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- מודאל זכייה חגיגי (Win Modal)                                         -->
+    <!-- ===================================================================== -->
+    <div id="winModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm transition-opacity">
+        <div class="bg-brand-card border-2 border-brand-gold/60 rounded-3xl max-w-md w-full p-6 sm:p-8 text-center relative shadow-gold-strong transform transition-all scale-95 opacity-0" id="winModalContent">
+            
+            <!-- כפתור סגירה -->
+            <button onclick="closeWinModal()" class="absolute top-4 left-4 p-2 rounded-full text-brand-muted hover:text-white hover:bg-white/10 transition-colors">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <!-- אייקון גביע זוהר -->
+            <div class="w-20 h-20 rounded-full gold-gradient-bg p-0.5 mx-auto mb-4 shadow-gold-glow animate-pulse-slow">
+                <div class="w-full h-full bg-brand-dark rounded-full flex items-center justify-center">
+                    <i data-lucide="trophy" class="w-10 h-10 text-brand-gold"></i>
+                </div>
+            </div>
+
+            <p class="text-brand-gold font-bold text-sm tracking-wide mb-1">איזה כיף, <span id="winUserName"></span>!</p>
+            <h2 class="text-2xl sm:text-3xl font-black text-white mb-3">זכית בהטבה שווה לעסק!</h2>
+
+            <!-- תיבת הפרס -->
+            <div class="bg-brand-dark/90 border border-brand-gold/40 rounded-2xl p-4 sm:p-5 my-4 relative overflow-hidden">
+                <div class="text-xs text-brand-muted mb-1">הפרס שלך הוא:</div>
+                <div id="winPrizeDisplay" class="text-xl sm:text-2xl font-black gold-gradient-text leading-snug mb-3"></div>
+                
+                <!-- קוד קופון עם העתקה מהירה -->
+                <div class="inline-flex items-center gap-2 bg-brand-elevated border border-white/10 rounded-xl px-3.5 py-2">
+                    <span class="text-xs text-brand-muted">קוד קופון:</span>
+                    <span id="winCouponDisplay" class="font-mono font-bold text-sm sm:text-base text-white tracking-wider"></span>
+                    <button onclick="copyCouponCode()" title="העתק קוד" class="text-brand-gold hover:text-brand-goldLight p-1 rounded transition-colors">
+                        <i data-lucide="copy" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <div id="copyFeedback" class="text-[11px] text-emerald-400 mt-1.5 hidden">הקוד הועתק ללוח!</div>
+            </div>
+
+            <p class="text-xs sm:text-sm text-brand-muted mb-6 leading-relaxed">
+                כדי לממש את ההטבה ולקבל פרטים משני, לחצו על הכפתור מטה ושלחו את הודעת הזכייה בוואטסאפ:
+            </p>
+
+            <!-- כפתור הנעה לפעולה לוואטסאפ -->
+            <a id="whatsappClaimBtn" href="#" target="_blank" rel="noopener noreferrer"
+                class="w-full bg-[#25D366] hover:bg-[#20bd5a] text-brand-dark font-extrabold text-base py-3.5 px-6 rounded-xl shadow-[0_0_25px_rgba(37,211,102,0.35)] transition-all flex items-center justify-center gap-2.5">
+                <i data-lucide="message-circle" class="w-5 h-5 fill-current"></i>
+                <span>מימוש הפרס בוואטסאפ</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- מודאל ניהול והתאמה אישית (Admin Dashboard)                            -->
+    <!-- ===================================================================== -->
+    <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md">
+        <div class="bg-brand-card border border-white/15 rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            
+            <!-- כותרת מודאל ניהול -->
+            <div class="px-6 py-4 bg-brand-elevated border-b border-white/10 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="p-2 rounded-xl bg-brand-gold/15 text-brand-gold">
+                        <i data-lucide="sliders" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-bold text-white">לוח בקרה והתאמה אישית</h2>
+                        <p class="text-xs text-brand-muted">שני - תפור לעסק | ניהול פרסים, הגדרות ולידים</p>
+                    </div>
+                </div>
+                <button onclick="closeAdminModal()" class="p-2 rounded-full text-brand-muted hover:text-white hover:bg-white/10 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- לשוניות ניווט בלוח הניהול -->
+            <div class="flex border-b border-white/10 bg-brand-dark/50 px-4 pt-2 gap-2">
+                <button onclick="switchAdminTab('prizes')" id="tabPrizes" class="px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-brand-gold text-brand-gold transition-colors">
+                    עריכת פרסים וסיכויים
+                </button>
+                <button onclick="switchAdminTab('leads')" id="tabLeads" class="px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-brand-muted hover:text-white transition-colors flex items-center gap-1.5">
+                    <span>לידים שנרשמו</span>
+                    <span id="leadsCountBadge" class="bg-brand-elevated text-white text-[10px] px-2 py-0.5 rounded-full">0</span>
+                </button>
+                <button onclick="switchAdminTab('settings')" id="tabSettings" class="px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-brand-muted hover:text-white transition-colors">
+                    הגדרות כלליות ובדיקה
+                </button>
+            </div>
+
+            <!-- גוף מודאל הניהול (נגלל) -->
+            <div class="p-5 sm:p-6 overflow-y-auto flex-grow space-y-6">
+                
+                <!-- טאב 1: עריכת פרסים -->
+                <div id="panelPrizes" class="space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-brand-dark/60 p-3.5 rounded-xl border border-white/5">
+                        <p class="text-xs text-brand-muted">
+                            הגדירו את הפרסים שיופיעו על הגלגל ואת <strong class="text-white">המשקל (סיכוי יחסי)</strong> של כל פרס. משקל גבוה יותר = סיכוי גבוה יותר לזכייה.
+                        </p>
+                        <button onclick="addNewPrizeRow()" class="shrink-0 bg-brand-gold/15 hover:bg-brand-gold/25 text-brand-gold border border-brand-gold/30 text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition-colors">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>הוסף פרס</span>
+                        </button>
+                    </div>
+
+                    <div id="prizesEditorList" class="space-y-2.5">
+                        <!-- שורות הפרסים יוזרקו דינמית דרך JS -->
+                    </div>
+
+                    <div class="flex items-center justify-between pt-2 border-t border-white/10">
+                        <button onclick="resetDefaultPrizes()" class="text-xs text-brand-muted hover:text-white underline">
+                            שחזר פרסי ברירת מחדל
+                        </button>
+                        <button onclick="saveAdminPrizes()" class="gold-gradient-bg text-brand-dark font-bold text-sm px-6 py-2.5 rounded-xl shadow-gold-glow transition-all">
+                            שמור שינויים בגלגל
+                        </button>
+                    </div>
+                </div>
+
+                <!-- טאב 2: רשימת לידים -->
+                <div id="panelLeads" class="hidden space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <p class="text-xs text-brand-muted">הלידים נשמרים מקומית בדפדפן זה. מומלץ לייצא לקובץ CSV באופן שוטף.</p>
+                        <div class="flex items-center gap-2">
+                            <button onclick="exportLeadsToCSV()" class="bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition-colors">
+                                <i data-lucide="download" class="w-4 h-4"></i>
+                                <span>ייצוא ל-CSV (אקסל)</span>
+                            </button>
+                            <button onclick="clearAllLeads()" class="bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 text-xs font-medium px-3 py-2 rounded-xl transition-colors">
+                                נקה רשימה
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto border border-white/10 rounded-xl">
+                        <table class="w-full text-right text-xs">
+                            <thead class="bg-brand-dark text-brand-muted border-b border-white/10">
+                                <tr>
+                                    <th class="py-3 px-3 font-semibold">תאריך</th>
+                                    <th class="py-3 px-3 font-semibold">שם מלא</th>
+                                    <th class="py-3 px-3 font-semibold">שם העסק</th>
+                                    <th class="py-3 px-3 font-semibold">טלפון</th>
+                                    <th class="py-3 px-3 font-semibold">פרס שזכה</th>
+                                    <th class="py-3 px-3 font-semibold">קופון</th>
+                                </tr>
+                            </thead>
+                            <tbody id="leadsTableBody" class="divide-y divide-white/5 bg-brand-card">
+                                <!-- נתוני לידים יוזרקו כאן -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- טאב 3: הגדרות כלליות ואיפוס בדיקה -->
+                <div id="panelSettings" class="hidden space-y-5">
+                    <div class="bg-brand-dark/60 border border-white/10 rounded-2xl p-4 space-y-3">
+                        <label class="block text-sm font-bold text-white">מספר הוואטסאפ של העסק לקבלת פניות</label>
+                        <p class="text-xs text-brand-muted">הזינו מספר בפורמט בינלאומי ללא סימן פלוס (לדוגמה: 972501234567 עבור 050-1234567).</p>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input type="text" id="adminWhatsappInput" dir="ltr" placeholder="972500000000" 
+                                class="flex-grow bg-brand-card border border-white/15 focus:border-brand-gold rounded-xl px-4 py-2.5 text-sm text-white text-left outline-none">
+                            <button onclick="saveWhatsappNumber()" class="gold-gradient-bg text-brand-dark font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl shrink-0">
+                                עדכן מספר
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-brand-dark/60 border border-brand-gold/30 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                        <div>
+                            <h4 class="text-sm font-bold text-white flex items-center gap-1.5">
+                                <i data-lucide="refresh-ccw" class="w-4 h-4 text-brand-gold"></i>
+                                איפוס הגבלת סיבוב במכשיר זה (מצב בדיקה)
+                            </h4>
+                            <p class="text-xs text-brand-muted mt-1">
+                                מאפשר לסובב שוב את הגלגל במכשיר הנוכחי לצורך הדגמה או בדיקה (אינו מוחק לידים קיימים).
+                            </p>
+                        </div>
+                        <button onclick="resetUserPlayLock()" class="shrink-0 bg-white/10 hover:bg-white/20 text-white font-semibold text-xs px-4 py-2.5 rounded-xl border border-white/15 transition-colors">
+                            אפס סיבוב לבדיקה
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- הודעת סטטוס פנימית במודאל ניהול -->
+            <div id="adminToast" class="hidden px-6 py-2.5 bg-emerald-500/20 border-t border-emerald-500/30 text-emerald-300 text-xs font-medium text-center"></div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * אפליקציית גלגל המזל הדיגיטלי - "שני - תפור לעסק"
+         * כולל פיזיקת סיבוב, סאונד מסונתז (Web Audio API), שמירת לידים וניהול מלא.
+         * ============================================================================
+         */
+
+        // מפתחות אחסון מקומי (LocalStorage)
+        const STORAGE_KEYS = {
+            PRIZES: 'shani_wheel_prizes_v1',
+            WHATSAPP: 'shani_wheel_whatsapp_v1',
+            LEADS: 'shani_wheel_leads_v1',
+            PLAYED_RECORD: 'shani_wheel_played_v1'
+        };
+
+        // פרסי ברירת מחדל מותאמים לעסק דיגיטלי
+        const DEFAULT_PRIZES = [
+            { id: 1, text: "כרטיס ביקור דיגיטלי במתנה!", weight: 15, color: "#D4AF37", textColor: "#18181D" },
+            { id: 2, text: "20% הנחה על דף נחיתה", weight: 20, color: "#26262E", textColor: "#F8F9FA" },
+            { id: 3, text: "ייעוץ אפיון דיגיטלי חינם", weight: 25, color: "#32323D", textColor: "#F3E5AB" },
+            { id: 4, text: "15% הנחה על ממשק ניהול", weight: 15, color: "#26262E", textColor: "#F8F9FA" },
+            { id: 5, text: "עיצוב באנר שיווקי מתנה", weight: 15, color: "#B89225", textColor: "#18181D" },
+            { id: 6, text: "הפתעה שווה בהזמנה ראשונה", weight: 10, color: "#26262E", textColor: "#F8F9FA" }
+        ];
+
+        // משתני מצב גלובליים
+        let prizes = [];
+        let businessWhatsapp = "972500000000"; // מספר ברירת מחדל - ניתן לשינוי בהגדרות
+        let leads = [];
+        let currentRotation = 0; // ברדיאנים
+        let isSpinning = false;
+        let isMuted = false;
+        let audioCtx = null;
+        let lastTickIndex = -1;
+        let currentUserLead = null;
+
+        // אלמנטי קנבס
+        const canvas = document.getElementById('wheelCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // אתחול האפליקציה בטעינת העמוד
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            loadAppData();
+            setupCanvasSize();
+            drawWheel();
+            checkPreviousPlay();
+
+            window.addEventListener('resize', () => {
+                setupCanvasSize();
+                drawWheel();
+            });
+        });
+
+        /**
+         * טעינת הגדרות, פרסים ולידים מ-localStorage
+         */
+        function loadAppData() {
+            try {
+                const savedPrizes = localStorage.getItem(STORAGE_KEYS.PRIZES);
+                prizes = savedPrizes ? JSON.parse(savedPrizes) : [...DEFAULT_PRIZES];
+
+                const savedWa = localStorage.getItem(STORAGE_KEYS.WHATSAPP);
+                if (savedWa) businessWhatsapp = savedWa;
+
+                const savedLeads = localStorage.getItem(STORAGE_KEYS.LEADS);
+                leads = savedLeads ? JSON.parse(savedLeads) : [];
+            } catch (e) {
+                console.error("שגיאה בטעינת נתונים:", e);
+                prizes = [...DEFAULT_PRIZES];
+            }
+        }
+
+        /**
+         * התאמת רזולוציית הקנבס למסכי Retina / מובייל לחדות מקסימלית
+         */
+        function setupCanvasSize() {
+            const container = canvas.parentElement;
+            const size = container.clientWidth;
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = size * dpr;
+            canvas.height = size * dpr;
+            ctx.scale(dpr, dpr);
+        }
+
+        /**
+         * ציור גלגל המזל על גבי הקנבס כולל מסגרת זהב, יתדות וטקסט קריא
+         */
+        function drawWheel() {
+            const size = canvas.parentElement.clientWidth;
+            const center = size / 2;
+            const outerRadius = center - 6;
+            const rimWidth = size * 0.045;
+            const wheelRadius = outerRadius - rimWidth;
+
+            ctx.clearRect(0, 0, size, size);
+
+            // 1. ציור מסגרת חיצונית מוזהבת יוקרתית
+            const rimGrad = ctx.createLinearGradient(0, 0, size, size);
+            rimGrad.addColorStop(0, '#F3E5AB');
+            rimGrad.addColorStop(0.5, '#D4AF37');
+            rimGrad.addColorStop(1, '#8A6611');
+
+            ctx.beginPath();
+            ctx.arc(center, center, outerRadius, 0, Math.PI * 2);
+            ctx.fillStyle = rimGrad;
+            ctx.fill();
+
+            // קו הפרדה פנימי כהה
+            ctx.beginPath();
+            ctx.arc(center, center, wheelRadius + 2, 0, Math.PI * 2);
+            ctx.fillStyle = '#18181D';
+            ctx.fill();
+
+            const numSegments = prizes.length;
+            if (numSegments === 0) return;
+            const arcAngle = (Math.PI * 2) / numSegments;
+
+            // 2. ציור פלחי הפרסים
+            for (let i = 0; i < numSegments; i++) {
+                const startAngle = currentRotation + i * arcAngle;
+                const endAngle = startAngle + arcAngle;
+                const prize = prizes[i];
+
+                // פלח הגלגל
+                ctx.beginPath();
+                ctx.moveTo(center, center);
+                ctx.arc(center, center, wheelRadius, startAngle, endAngle);
+                ctx.closePath();
+                ctx.fillStyle = prize.color || (i % 2 === 0 ? '#26262E' : '#D4AF37');
+                ctx.fill();
+
+                // קו גבול עדין בין פלחים
+                ctx.lineWidth = 1.5;
+                ctx.strokeStyle = 'rgba(212, 175, 55, 0.35)';
+                ctx.stroke();
+
+                // ציור הטקסט של הפרס לאורך הרדיוס
+                ctx.save();
+                ctx.translate(center, center);
+                ctx.rotate(startAngle + arcAngle / 2);
+
+                ctx.textAlign = "right";
+                ctx.textBaseline = "middle";
+                ctx.fillStyle = prize.textColor || '#FFFFFF';
+
+                // התאמת גודל גופן דינמית לפי גודל המסך ואורך הטקסט
+                const baseFontSize = Math.max(11, Math.min(15, size * 0.032));
+                ctx.font = `700 ${baseFontSize}px Heebo, sans-serif`;
+
+                const textRadius = wheelRadius - (size * 0.045);
+                const maxTextWidth = wheelRadius * 0.56;
+                wrapCanvasText(ctx, prize.text, textRadius, 0, maxTextWidth, baseFontSize * 1.25);
+
+                ctx.restore();
+            }
+
+            // 3. ציור נורות/יתדות זהב מסביב למסגרת החיצונית
+            const pegCount = numSegments * 2;
+            const pegAngleStep = (Math.PI * 2) / pegCount;
+            const pegOrbitRadius = outerRadius - (rimWidth / 2);
+
+            for (let i = 0; i < pegCount; i++) {
+                const angle = currentRotation + i * pegAngleStep;
+                const px = center + Math.cos(angle) * pegOrbitRadius;
+                const py = center + Math.sin(angle) * pegOrbitRadius;
+
+                ctx.beginPath();
+                ctx.arc(px, py, size * 0.009, 0, Math.PI * 2);
+                ctx.fillStyle = i % 2 === 0 ? '#18181D' : '#FFF8DC';
+                ctx.fill();
+            }
+        }
+
+        /**
+         * פונקציית עזר לשבירת שורות בתוך פלח הגלגל כדי שכל טקסט ייראה מעולה
+         */
+        function wrapCanvasText(context, text, x, y, maxWidth, lineHeight) {
+            const words = text.split(' ');
+            let lines = [];
+            let currentLine = words[0];
+
+            for (let i = 1; i < words.length; i++) {
+                const testLine = currentLine + " " + words[i];
+                const metrics = context.measureText(testLine);
+                if (metrics.width > maxWidth) {
+                    lines.push(currentLine);
+                    currentLine = words[i];
+                } else {
+                    currentLine = testLine;
+                }
+            }
+            lines.push(currentLine);
+
+            // הגבלה למקסימום 2 שורות לשמירה על אסתטיקה
+            if (lines.length > 2) {
+                lines = [lines[0], lines.slice(1).join(' ')];
+            }
+
+            const totalHeight = (lines.length - 1) * lineHeight;
+            lines.forEach((line, idx) => {
+                context.fillText(line, x, y - (totalHeight / 2) + (idx * lineHeight));
+            });
+        }
+
+        /**
+         * יצירת צליל קליק עדין ויוקרתי באמצעות Web Audio API (ללא תלות בקבצים חיצוניים)
+         */
+        function playTickSound() {
+            if (isMuted) return;
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(650, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(180, audioCtx.currentTime + 0.035);
+
+                gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.035);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.04);
+            } catch (e) {
+                // התעלמות שקטה אם הדפדפן חוסם אודיו
+            }
+        }
+
+        /**
+         * צליל חגיגי בעת עצירה על פרס
+         */
+        function playWinSound() {
+            if (isMuted) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const notes = [523.25, 659.25, 783.99, 1046.50]; // אקורד מז'ור שמח
+                notes.forEach((freq, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    const startTime = audioCtx.currentTime + idx * 0.08;
+                    osc.frequency.setValueAtTime(freq, startTime);
+                    gain.gain.setValueAtTime(0.15, startTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.45);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(startTime);
+                    osc.stop(startTime + 0.46);
+                });
+            } catch (e) {}
+        }
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            const icon = document.getElementById('soundIcon');
+            icon.setAttribute('data-lucide', isMuted ? 'volume-x' : 'volume-2');
+            lucide.createIcons();
+        }
+
+        /**
+         * לחיצה על כפתור המרכז בגלגל - מפנה את המשתמש למלא פרטים אם טרם מילא
+         */
+        function triggerSpinFromCenter() {
+            if (isSpinning) return;
+            const playedRecord = localStorage.getItem(STORAGE_KEYS.PLAYED_RECORD);
+            if (playedRecord) {
+                openWinModalFromSaved();
+                return;
+            }
+            const nameInput = document.getElementById('fullName');
+            if (!nameInput.value.trim()) {
+                nameInput.focus();
+                showFormError("נא למלא שם, שם עסק וטלפון כדי לסובב את הגלגל!");
+            } else {
+                document.getElementById('leadForm').requestSubmit();
+            }
+        }
+
+        function showFormError(msg) {
+            const errBox = document.getElementById('formError');
+            errBox.textContent = msg;
+            errBox.classList.remove('hidden');
+            setTimeout(() => errBox.classList.add('hidden'), 4000);
+        }
+
+        /**
+         * אימות טופס הלידים והתחלת סיבוב הגלגל
+         */
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            if (isSpinning) return;
+
+            if (localStorage.getItem(STORAGE_KEYS.PLAYED_RECORD)) {
+                openWinModalFromSaved();
+                return;
+            }
+
+            const fullName = document.getElementById('fullName').value.trim();
+            const businessName = document.getElementById('businessName').value.trim();
+            const phoneRaw = document.getElementById('phone').value.trim();
+            const cleanPhone = phoneRaw.replace(/[\s\-()]/g, '');
+
+            if (fullName.length < 2) {
+                showFormError("נא להזין שם מלא תקין.");
+                return;
+            }
+            if (businessName.length < 2) {
+                showFormError("נא להזין את שם העסק או תחום העיסוק.");
+                return;
+            }
+            if (!/^05\d{8}$/.test(cleanPhone) && !/^\+?9725\d{8}$/.test(cleanPhone)) {
+                showFormError("נא להזין מספר טלפון נייד ישראלי תקין (לדוגמה: 050-1234567).");
+                return;
+            }
+
+            // שמירת פרטי המשתמש הנוכחי והתחלת סיבוב
+            currentUserLead = {
+                fullName,
+                businessName,
+                phone: phoneRaw
+            };
+
+            startWheelSpin();
+        }
+
+        /**
+         * בחירת פרס זוכה לפי משקולות (סיכויים) מוגדרים
+         */
+        function selectWeightedPrizeIndex() {
+            const totalWeight = prizes.reduce((sum, item) => sum + (Number(item.weight) || 1), 0);
+            let random = Math.random() * totalWeight;
+            for (let i = 0; i < prizes.length; i++) {
+                const weight = Number(prizes[i].weight) || 1;
+                if (random < weight) {
+                    return i;
+                }
+                random -= weight;
+            }
+            return 0;
+        }
+
+        /**
+         * הפעלת אנימציית סיבוב חלקה עם האצה והאטה ריאליסטית
+         */
+        function startWheelSpin() {
+            isSpinning = true;
+            const submitBtn = document.getElementById('spinSubmitBtn');
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-60', 'cursor-not-allowed');
+            submitBtn.innerHTML = '<span>הגלגל מסתובב... בהצלחה!</span>';
+
+            const winningIndex = selectWeightedPrizeIndex();
+            const numSegments = prizes.length;
+            const arcAngle = (Math.PI * 2) / numSegments;
+
+            // חישוב זווית היעד כך שמרכז הפלח הזוכה ייעצר בדיוק מתחת למחוג (שנמצא בראש הגלגל = -PI/2)
+            const pointerAngle = -Math.PI / 2;
+            // הוספת סטייה אקראית קלה בתוך הפלח עצמו לתחושה טבעית ואותנטית
+            const randomOffsetInSlice = (Math.random() - 0.5) * (arcAngle * 0.65);
+            const targetSliceCenterAngle = winningIndex * arcAngle + (arcAngle / 2) + randomOffsetInSlice;
+
+            // נרמול זווית הסיבוב
+            let targetRotation = pointerAngle - targetSliceCenterAngle;
+            while (targetRotation < currentRotation) {
+                targetRotation += Math.PI * 2;
+            }
+            // הוספת 6 עד 8 סיבובים מלאים נוספים למתח והתרגשות
+            const extraSpins = (6 + Math.floor(Math.random() * 3)) * Math.PI * 2;
+            const finalRotation = targetRotation + extraSpins;
+
+            const startRotation = currentRotation;
+            const totalChange = finalRotation - startRotation;
+            const duration = 5200; // 5.2 שניות
+            const startTime = performance.now();
+            const pointerEl = document.getElementById('wheelPointer');
+
+            function animate(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+
+                // פונקציית האטה חלקה (Ease Out Quartic)
+                const easeOut = 1 - Math.pow(1 - progress, 4);
+                currentRotation = startRotation + totalChange * easeOut;
+
+                drawWheel();
+
+                // זיהוי מעבר יתד מתחת למחוג לצורך צליל קליק ורטט ויזואלי
+                const normalizedAngle = (((-Math.PI / 2 - currentRotation) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+                const currentSlice = Math.floor(normalizedAngle / arcAngle);
+
+                if (currentSlice !== lastTickIndex) {
+                    lastTickIndex = currentSlice;
+                    playTickSound();
+                    pointerEl.classList.add('tick');
+                    setTimeout(() => pointerEl.classList.remove('tick'), 75);
+                }
+
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    isSpinning = false;
+                    onSpinComplete(prizes[winningIndex]);
+                }
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        /**
+         * טיפול בסיום הסיבוב: יצירת קופון, שמירת ליד, נעילת סיבוב כפול והצגת חגיגת זכייה
+         */
+        function onSpinComplete(wonPrize) {
+            playWinSound();
+
+            // יצירת קוד קופון ייחודי
+            const randomNum = Math.floor(100 + Math.random() * 900);
+            const couponCode = `SHANI-WIN${randomNum}`;
+
+            const leadRecord = {
+                id: Date.now(),
+                date: new Date().toLocaleDateString('he-IL', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }),
+                fullName: currentUserLead.fullName,
+                businessName: currentUserLead.businessName,
+                phone: currentUserLead.phone,
+                prize: wonPrize.text,
+                coupon: couponCode
+            };
+
+            // שמירה ברשימת הלידים ובנעילת המכשיר
+            leads.unshift(leadRecord);
+            localStorage.setItem(STORAGE_KEYS.LEADS, JSON.stringify(leads));
+            localStorage.setItem(STORAGE_KEYS.PLAYED_RECORD, JSON.stringify(leadRecord));
+
+            checkPreviousPlay();
+            showWinModal(leadRecord);
+            fireConfetti();
+        }
+
+        /**
+         * הפעלת קונפטי בצבעי זהב ולבן יוקרתיים
+         */
+        function fireConfetti() {
+            if (typeof confetti !== 'function') return;
+            const colors = ['#D4AF37', '#F3E5AB', '#FFFFFF', '#AA821C'];
+            confetti({
+                particleCount: 90,
+                spread: 75,
+                origin: { y: 0.6 },
+                colors: colors
+            });
+            setTimeout(() => {
+                confetti({
+                    particleCount: 50,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: colors
+                });
+                confetti({
+                    particleCount: 50,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: colors
+                });
+            }, 300);
+        }
+
+        /**
+         * הצגת חלונית הזכייה ובניית קישור וואטסאפ מותאם אישית
+         */
+        function showWinModal(record) {
+            document.getElementById('winUserName').textContent = record.fullName;
+            document.getElementById('winPrizeDisplay').textContent = record.prize;
+            document.getElementById('winCouponDisplay').textContent = record.coupon;
+
+            // ניסוח הודעת וואטסאפ מוכנה מראש לשני
+            const message = `היי שני! איזה כיף, סובבתי את גלגל המזל של "שני - תפור לעסק" וזכיתי ב:\n🎁 *${record.prize}*\n\nפרטים למימוש:\n👤 שם: ${record.fullName}\n🏢 עסק: ${record.businessName}\n🎟️ קוד זכייה: *${record.coupon}*\n\nאשמח לממש את ההטבה!`;
+            const cleanWaNumber = businessWhatsapp.replace(/\D/g, '') || '972500000000';
+            const waUrl = `https://wa.me/${cleanWaNumber}?text=${encodeURIComponent(message)}`;
+            document.getElementById('whatsappClaimBtn').href = waUrl;
+
+            const modal = document.getElementById('winModal');
+            const content = document.getElementById('winModalContent');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+                content.classList.add('scale-100', 'opacity-100');
+            }, 20);
+        }
+
+        function closeWinModal() {
+            const modal = document.getElementById('winModal');
+            const content = document.getElementById('winModalContent');
+            content.classList.remove('scale-100', 'opacity-100');
+            content.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }, 200);
+        }
+
+        /**
+         * העתקת קוד הקופון ללוח (תואם iFrame ומובייל)
+         */
+        function copyCouponCode() {
+            const codeText = document.getElementById('winCouponDisplay').textContent;
+            const tempInput = document.createElement('input');
+            tempInput.value = codeText;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            const feedback = document.getElementById('copyFeedback');
+            feedback.classList.remove('hidden');
+            setTimeout(() => feedback.classList.add('hidden'), 2500);
+        }
+
+        /**
+         * בדיקה אם המשתמש כבר שיחק במכשיר זה והצגת הפרס השמור
+         */
+        function checkPreviousPlay() {
+            const savedRaw = localStorage.getItem(STORAGE_KEYS.PLAYED_RECORD);
+            const formEl = document.getElementById('leadForm');
+            const alreadyBox = document.getElementById('alreadyPlayedBox');
+
+            if (savedRaw) {
+                try {
+                    const record = JSON.parse(savedRaw);
+                    formEl.classList.add('hidden');
+                    alreadyBox.classList.remove('hidden');
+                    document.getElementById('savedPrizeText').textContent = record.prize;
+                    document.getElementById('savedCouponCode').textContent = record.coupon;
+                } catch (e) {
+                    localStorage.removeItem(STORAGE_KEYS.PLAYED_RECORD);
+                }
+            } else {
+                formEl.classList.remove('hidden');
+                alreadyBox.classList.add('hidden');
+                const submitBtn = document.getElementById('spinSubmitBtn');
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('opacity-60', 'cursor-not-allowed');
+                submitBtn.innerHTML = '<span>סובב את הגלגל עכשיו!</span><i data-lucide="rotate-cw" class="w-5 h-5"></i>';
+                lucide.createIcons();
+            }
+        }
+
+        function openWinModalFromSaved() {
+            const savedRaw = localStorage.getItem(STORAGE_KEYS.PLAYED_RECORD);
+            if (savedRaw) {
+                showWinModal(JSON.parse(savedRaw));
+            }
+        }
+
+        // ============================================================================
+        // לוגיקת לוח הניהול (Admin Modal)
+        // ============================================================================
+
+        function openAdminModal() {
+            renderAdminPrizesList();
+            renderAdminLeadsTable();
+            document.getElementById('adminWhatsappInput').value = businessWhatsapp;
+            document.getElementById('leadsCountBadge').textContent = leads.length;
+
+            const modal = document.getElementById('adminModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeAdminModal() {
+            const modal = document.getElementById('adminModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function switchAdminTab(tabName) {
+            const tabs = ['prizes', 'leads', 'settings'];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`tab${t.charAt(0).toUpperCase() + t.slice(1)}`);
+                const panel = document.getElementById(`panel${t.charAt(0).toUpperCase() + t.slice(1)}`);
+                if (t === tabName) {
+                    btn.classList.add('border-brand-gold', 'text-brand-gold', 'font-bold');
+                    btn.classList.remove('border-transparent', 'text-brand-muted', 'font-medium');
+                    panel.classList.remove('hidden');
+                } else {
+                    btn.classList.remove('border-brand-gold', 'text-brand-gold', 'font-bold');
+                    btn.classList.add('border-transparent', 'text-brand-muted', 'font-medium');
+                    panel.classList.add('hidden');
+                }
+            });
+        }
+
+        function showAdminToast(message) {
+            const toast = document.getElementById('adminToast');
+            toast.textContent = message;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3000);
+        }
+
+        function renderAdminPrizesList() {
+            const container = document.getElementById('prizesEditorList');
+            container.innerHTML = '';
+
+            prizes.forEach((prize, index) => {
+                const row = document.createElement('div');
+                row.className = 'flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-brand-dark/80 p-3 rounded-xl border border-white/10';
+                row.innerHTML = `
+                    <div class="flex items-center gap-2 flex-grow">
+                        <span class="text-xs font-mono text-brand-muted w-5 text-center">${index + 1}.</span>
+                        <input type="text" value="${prize.text.replace(/"/g, '&quot;')}" data-field="text" data-index="${index}"
+                            placeholder="שם הפרס"
+                            class="flex-grow bg-brand-card border border-white/10 focus:border-brand-gold rounded-lg px-3 py-2 text-xs sm:text-sm text-white outline-none">
+                    </div>
+                    <div class="flex items-center justify-between sm:justify-end gap-2">
+                        <div class="flex items-center gap-1.5">
+                            <label class="text-[11px] text-brand-muted">משקל:</label>
+                            <input type="number" min="1" max="100" value="${prize.weight}" data-field="weight" data-index="${index}"
+                                class="w-16 bg-brand-card border border-white/10 focus:border-brand-gold rounded-lg px-2 py-1.5 text-xs text-white text-center outline-none">
+                        </div>
+                        <button onclick="removePrizeRow(${index})" title="מחק פרס" class="p-2 text-red-400 hover:bg-red-500/15 rounded-lg transition-colors">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+            lucide.createIcons();
+        }
+
+        function addNewPrizeRow() {
+            if (prizes.length >= 12) {
+                showAdminToast("ניתן להוסיף עד 12 פרסים לגלגל.");
+                return;
+            }
+            const isGold = prizes.length % 2 === 0;
+            prizes.push({
+                id: Date.now(),
+                text: "הטבה חדשה לעסק",
+                weight: 10,
+                color: isGold ? "#D4AF37" : "#26262E",
+                textColor: isGold ? "#18181D" : "#F8F9FA"
+            });
+            renderAdminPrizesList();
+        }
+
+        function removePrizeRow(index) {
+            if (prizes.length <= 2) {
+                showAdminToast("חייבים להישאר לפחות 2 פרסים בגלגל.");
+                return;
+            }
+            prizes.splice(index, 1);
+            renderAdminPrizesList();
+        }
+
+        function saveAdminPrizes() {
+            const textInputs = document.querySelectorAll('#prizesEditorList input[data-field="text"]');
+            const weightInputs = document.querySelectorAll('#prizesEditorList input[data-field="weight"]');
+
+            const updated = [];
+            textInputs.forEach((input, idx) => {
+                const textVal = input.value.trim() || `פרס ${idx + 1}`;
+                const weightVal = Math.max(1, parseInt(weightInputs[idx].value, 10) || 10);
+                const isGold = idx % 3 === 0;
+                updated.push({
+                    id: prizes[idx]?.id || Date.now() + idx,
+                    text: textVal,
+                    weight: weightVal,
+                    color: prizes[idx]?.color || (isGold ? "#D4AF37" : "#26262E"),
+                    textColor: prizes[idx]?.textColor || (isGold ? "#18181D" : "#F8F9FA")
+                });
+            });
+
+            prizes = updated;
+            localStorage.setItem(STORAGE_KEYS.PRIZES, JSON.stringify(prizes));
+            drawWheel();
+            showAdminToast("הפרסים נשמרו והגלגל עודכן בהצלחה!");
+        }
+
+        function resetDefaultPrizes() {
+            prizes = JSON.parse(JSON.stringify(DEFAULT_PRIZES));
+            localStorage.setItem(STORAGE_KEYS.PRIZES, JSON.stringify(prizes));
+            renderAdminPrizesList();
+            drawWheel();
+            showAdminToast("פרסי ברירת המחדל שוחזרו.");
+        }
+
+        function renderAdminLeadsTable() {
+            const tbody = document.getElementById('leadsTableBody');
+            document.getElementById('leadsCountBadge').textContent = leads.length;
+
+            if (leads.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-brand-muted">עדיין לא נרשמו לידים במכשיר זה.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = leads.map(lead => `
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="py-2.5 px-3 text-brand-muted whitespace-nowrap">${lead.date}</td>
+                    <td class="py-2.5 px-3 font-medium text-white">${lead.fullName}</td>
+                    <td class="py-2.5 px-3 text-white/80">${lead.businessName}</td>
+                    <td class="py-2.5 px-3 font-mono text-white/90" dir="ltr">${lead.phone}</td>
+                    <td class="py-2.5 px-3 text-brand-gold font-semibold">${lead.prize}</td>
+                    <td class="py-2.5 px-3 font-mono text-xs text-white/70">${lead.coupon}</td>
+                </tr>
+            `).join('');
+        }
+
+        function exportLeadsToCSV() {
+            if (leads.length === 0) {
+                showAdminToast("אין לידים לייצוא כרגע.");
+                return;
+            }
+            // הוספת BOM לתמיכה מושלמת בעברית באקסל
+            let csvContent = "\uFEFFתאריך,שם מלא,שם העסק,טלפון,פרס שזכה,קוד קופון\n";
+            leads.forEach(l => {
+                const row = [l.date, l.fullName, l.businessName, l.phone, l.prize, l.coupon]
+                    .map(val => `"${String(val).replace(/"/g, '""')}"`)
+                    .join(",");
+                csvContent += row + "\n";
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+            link.setAttribute("download", `leads_shani_business_${new Date().toISOString().slice(0,10)}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function clearAllLeads() {
+            leads = [];
+            localStorage.removeItem(STORAGE_KEYS.LEADS);
+            renderAdminLeadsTable();
+            showAdminToast("רשימת הלידים נוקתה.");
+        }
+
+        function saveWhatsappNumber() {
+            const val = document.getElementById('adminWhatsappInput').value.trim().replace(/\D/g, '');
+            if (val.length < 9) {
+                showAdminToast("נא להזין מספר טלפון תקין (לדוגמה: 972501234567).");
+                return;
+            }
+            businessWhatsapp = val;
+            localStorage.setItem(STORAGE_KEYS.WHATSAPP, businessWhatsapp);
+            showAdminToast("מספר הוואטסאפ עודכן בהצלחה!");
+        }
+
+        function resetUserPlayLock() {
+            localStorage.removeItem(STORAGE_KEYS.PLAYED_RECORD);
+            document.getElementById('leadForm').reset();
+            checkPreviousPlay();
+            showAdminToast("הגבלת הסיבוב אופסה! ניתן לסובב שוב לבדיקה.");
+        }
+    </script>
+</body>
+</html>
